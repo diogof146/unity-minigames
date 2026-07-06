@@ -59,6 +59,12 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/FarWestBankGameOver.unity
     guid: 46e729d4b0a1d4b0e8357f1a6ca89c5d
+  - enabled: 1
+    path: Assets/Scenes/Stealth.unity
+    guid: 2029dcade77b18de58b9aae54866a1e4
+  - enabled: 1
+    path: Assets/Scenes/StealthGameOver.unity
+    guid: 7eb19f2a05495cd4f95e3b1b1ef7789b
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0
