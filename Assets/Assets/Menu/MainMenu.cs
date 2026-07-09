@@ -1,53 +1,93 @@
+using System;
+using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+using UnityEngine.Video;
+
+[Serializable]
+public class MiniGame {
+  public string title;
+  public string scene;
+  public Texture2D still;
+  [TextArea] public string description;
+  [TextArea] public string controls;
+}
 
 public class MainMenu : MonoBehaviour {
 
-  public Texture2D backgroundImage;
+  public MiniGame[] games;
+
+  public MenuEntry entryPrefab;
+  public Transform list;
+  public MenuEntry quitEntry;
+
+  public RawImage still;
+  public RawImage clip;
+  public VideoPlayer player;
+  public TMP_Text description;
+  public TMP_Text controls;
+
+  public Color normalColor;
+  public Color highlightColor;
+
+  [HideInInspector]
+  public int current = -1;
+
+  private static int lastPlayed;
+  private MenuEntry[] entries;
 
   void Start() {
     Cursor.lockState = CursorLockMode.None;
+    Physics.gravity = new Vector3(0, -9.81f, 0);
+
+    entries = new MenuEntry[games.Length + 1];
+    for (int i = 0; i < games.Length; i++) {
+      int index = i;
+      entries[i] = Instantiate(entryPrefab, list);
+      entries[i].Setup(this, i, games[i].title);
+      entries[i].button.onClick.AddListener(() => Play(index));
+    }
+
+    entries[games.Length] = quitEntry;
+    quitEntry.Setup(this, games.Length, "Quit");
+    quitEntry.button.onClick.AddListener(Application.Quit);
+
+    entries[lastPlayed].button.Select();
   }
 
-  void OnGUI() {
-    if (backgroundImage != null) {
-      GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), backgroundImage, ScaleMode.ScaleAndCrop);
+  void Update() {
+    if (EventSystem.current.currentSelectedGameObject == null) {
+      entries[current].button.Select();
     }
 
-    GUI.skin.label.fontSize = 50;
-    GUI.skin.label.alignment = TextAnchor.MiddleCenter;
-    GUI.skin.label.hover.textColor = Color.cyan;
-
-    if (GUI.Button(new Rect(Screen.width / 2 - 250, Screen.height / 2 - 700, 500, 100), "Play TurnBattle", GUI.skin.label)) {
-      SceneManager.LoadScene("TurnBattle");
+    if (player.isPlaying && player.frame > 0) {
+      clip.texture = player.texture;
+      clip.enabled = true;
     }
+  }
 
-    if (GUI.Button(new Rect(Screen.width / 2 - 250, Screen.height / 2 - 550, 500, 100), "Play AirCombat", GUI.skin.label)) {
-      SceneManager.LoadScene("AirCombat");
-    }
+  public void Select(int index) {
+    if (index == current) { return; }
+    current = index;
 
-    if (GUI.Button(new Rect(Screen.width / 2 - 250, Screen.height / 2 - 400, 500, 100), "Play Fruits", GUI.skin.label)) {
-      SceneManager.LoadScene("Fruits");
-    }
+    if (index < games.Length) { ShowPreview(games[index]); }
+  }
 
-    if (GUI.Button(new Rect(Screen.width / 2 - 250, Screen.height / 2 - 250, 500, 100), "Play Saboteur", GUI.skin.label)) {
-      SceneManager.LoadScene("Saboteur");
-    }
+  private void ShowPreview(MiniGame game) {
+    still.texture = game.still;
+    description.text = game.description;
+    controls.text = game.controls;
 
-    if (GUI.Button(new Rect(Screen.width / 2 - 250, Screen.height / 2 - 100, 500, 100), "Play MobHouse", GUI.skin.label)) {
-      SceneManager.LoadScene("MobHouse");
-    }
+    clip.enabled = false;
+    player.Stop();
+    player.url = Application.streamingAssetsPath + "/" + game.scene + ".mp4";
+    player.Play();
+  }
 
-    if (GUI.Button(new Rect(Screen.width / 2 - 250, Screen.height / 2 + 50, 500, 100), "Play Robots", GUI.skin.label)) {
-      SceneManager.LoadScene("Robots");
-    }
-
-    if (GUI.Button(new Rect(Screen.width / 2 - 250, Screen.height / 2 + 200, 500, 100), "Play Karts", GUI.skin.label)) {
-      SceneManager.LoadScene("Karts");
-    }
-
-    if (GUI.Button(new Rect(Screen.width / 2 - 250, Screen.height / 2 + 350, 500, 100), "Quit", GUI.skin.label)) {
-      Application.Quit();
-    }
+  private void Play(int index) {
+    lastPlayed = index;
+    SceneManager.LoadScene(games[index].scene);
   }
 }
